@@ -432,10 +432,13 @@ export class Actors {
           if (g.t - e.attackT < 0.2 && anim.actions.attack) playAnim(anim, 'attack', { restart: true, speed: Math.max(1, 1.2 / e.hs) });
         }
         const cur = anim.current;
-        const attacking = cur && (cur === anim.actions.attack || cur === anim.actions.special) && cur.isRunning();
-        if (!attacking) {
-          const walking = e.moving && e.stunT <= g.t;
-          playAnim(anim, walking ? 'walk' : 'idle', { speed: walking ? Math.max(0.6, (e.spd || 1) * (1 + e.rage)) : 1 });
+        const walking = e.moving && e.stunT <= g.t;
+        const busy = cur && (cur === anim.actions.attack || cur === anim.actions.special) && cur.isRunning();
+        if (walking) {
+          // appena si muove cammina: attacco o provocazione si interrompono subito
+          playAnim(anim, 'walk', { speed: Math.max(0.6, (e.spd || 1) * (1 + e.rage)) });
+        } else if (!busy) {
+          playAnim(anim, 'idle');
         }
         anim.mixer.update(dt);
         spreadArms(anim);
