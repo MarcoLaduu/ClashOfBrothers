@@ -133,7 +133,7 @@ function renderProfileScreen() {
   for (const k of FRIENDS) {
     const img = document.createElement('img');
     img.src = avatarUrl('card:' + k);
-    img.alt = img.title = k === 'DocLady' ? 'Doc Lady' : CARDS[k].name;
+    img.alt = img.title = CARDS[k].name;
     img.classList.toggle('on', draft.avatar === 'card:' + k);
     img.onclick = () => { draft.avatar = 'card:' + k; renderProfileScreen(); };
     grid.appendChild(img);

@@ -332,6 +332,15 @@ export class Game {
     } else {
       this.damage(tg, dmg);
     }
+    // Doc Lady: ogni terzo pallone il bersaglio va in "Schermata Blu" e resta bloccato 1 secondo
+    if (e.special === 'bluescreen' && !tg.building) {
+      e.knockN++;
+      if (e.knockN % 3 === 0 && tg.alive) {
+        tg.stunT = this.t + 1;
+        if (tg.special === 'charge') { tg.charged = false; tg.moved = 0; }
+        this.emit({ type: 'special', id: e.id, kind: 'bsod', target: tg.id });
+      }
+    }
     if (e.special === 'knock' && !tg.building) {
       e.knockN++;
       if (e.knockN % 3 === 0 && tg.alive) {
@@ -397,8 +406,8 @@ export class Game {
           e.slow = Math.max(e.slow, f.slow);
         } else if (k === 'Drop' && e.team === f.team && !e.building) {
           e.rage = Math.max(e.rage, CARDS.Drop.rage);
-        } else if (k === 'DocLady' && e.team === f.team && !e.building) {
-          e.hp = Math.min(e.maxhp, e.hp + CARDS.DocLady.hps * DT);
+        } else if (k === 'CtrlZ' && e.team === f.team && !e.building) {
+          e.hp = Math.min(e.maxhp, e.hp + CARDS.CtrlZ.hps * DT);
           e.hasteT = now + DT;
         }
       }

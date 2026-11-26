@@ -5,7 +5,7 @@ import { CARDS } from './game/cards.js';
 const KEY = 'arena-amici-profilo';
 export const NAME_MAX = 16;
 // i 13 amici: chi ha una carta truppa piu' Doc Lady (che in gioco e' una pozione)
-export const FRIENDS = [...Object.keys(CARDS).filter((k) => CARDS[k].kind === 'troop'), 'DocLady'];
+export const FRIENDS = Object.keys(CARDS).filter((k) => CARDS[k].kind === 'troop');
 
 export function loadProfile() {
   try {

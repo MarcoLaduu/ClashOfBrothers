@@ -9,10 +9,11 @@ const SKIN = 0xf1c7a0;
 const VIS = 1.4; // i personaggi si vedono un po' piu' grandi della loro area di collisione
 const lambert = (color, extra = {}) => new THREE.MeshLambertMaterial({ color, ...extra });
 
-const EFFECT_COLORS = { Profumo: 0x9c36b5, Drop: 0xff922b, DocLady: 0x51cf66, slowpool: 0xd9822b };
+const EFFECT_COLORS = { Profumo: 0x9c36b5, Drop: 0xff922b, CtrlZ: 0x51cf66, slowpool: 0xd9822b };
 const PROJECTILE = {
   arrow: { color: 0x8d5a2b, r: 0.12 }, cannon: { color: 0x343a40, r: 0.22 }, bolt: { color: 0x495057, r: 0.12 },
   fire: { color: 0xff6b1a, r: 0.25 }, wave: { color: 0x4dabf7, r: 0.3 }, pill: { color: 0xffffff, r: 0.15 },
+  ball: { color: 0xc92a2a, r: 0.2 }, // pallone rossoblu' di Doc Lady
 };
 
 function humanoid(size, bodyColor, { head = true } = {}) {
@@ -219,7 +220,7 @@ export class Actors {
       else if (ev.type === 'death') this.onDeath(ev);
       else if (ev.type === 'special') {
         const u = this.units.get(ev.id);
-        const words = { raffica: 'RAFFICA!', headbutt: 'TESTATA!', lancio: 'VOLA!', coda: 'GUARDATEMI!' };
+        const words = { raffica: 'RAFFICA!', headbutt: 'TESTATA!', lancio: 'VOLA!', coda: 'GUARDATEMI!', bsod: 'SCHERMATA BLU!' };
         if (u && words[ev.kind]) this.floatText(u.ent.x, u.ent.y, 2.6, words[ev.kind], 'special');
       }
     }
@@ -246,7 +247,7 @@ export class Actors {
       toWorld(ev.x, ev.y, 0.7, end);
       this.addFx(bar, 1.0, (k) => { bar.position.lerpVectors(start, end, k * k); bar.rotation.x = k * 6; });
     }
-    if (ev.key === 'Profumo' || ev.key === 'Drop' || ev.key === 'DocLady') this.bottle(ev);
+    if (ev.key === 'Profumo' || ev.key === 'Drop' || ev.key === 'CtrlZ') this.bottle(ev);
   }
 
   bottle(ev) {

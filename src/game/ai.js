@@ -110,7 +110,7 @@ function decide(g, seat, level, rand) {
     for (const l of [0, 1]) {
       const grp = mine.filter((e) => laneOf(e.x) === l && e.target && Math.sqrt((e.target.x - e.x) ** 2 + (e.target.y - e.y) ** 2) < 6);
       if (grp.length && grp.reduce((s, e) => s + val(e), 0) >= 4) {
-        if (h === 'DocLady' && grp.reduce((s, e) => s + e.maxhp - e.hp, 0) < 800) continue;
+        if (h === 'CtrlZ' && grp.reduce((s, e) => s + e.maxhp - e.hp, 0) < 800) continue;
         const cx = grp.reduce((s, e) => s + e.x, 0) / grp.length, cy = grp.reduce((s, e) => s + e.y, 0) / grp.length;
         if (play(h, cx, cy)) return;
       }

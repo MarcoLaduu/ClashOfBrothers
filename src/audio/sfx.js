@@ -126,6 +126,14 @@ const RECIPES = {
   wave: (d) => { // canto del Mc: un accordo che vibra
     for (const [f, k] of [[330, 0], [415, 0.03], [494, 0.06]]) tone(d, { type: 'sawtooth', f, f2: f * 1.06, t: k, dur: 0.35, vol: 0.06, att: 0.04 });
   },
+  ball: (d) => { // calcio al pallone
+    noise(d, { f: 900, f2: 300, dur: 0.08, vol: 0.4 });
+    tone(d, { type: 'sine', f: 160, f2: 90, dur: 0.12, vol: 0.4 });
+  },
+  bsod: (d) => { // "errore di sistema": due bip quadrati che scendono
+    tone(d, { type: 'square', f: 880, dur: 0.12, vol: 0.12 });
+    tone(d, { type: 'square', f: 440, t: 0.13, dur: 0.25, vol: 0.12 });
+  },
   pill: (d) => { tone(d, { type: 'sine', f: 900, f2: 1400, dur: 0.1, vol: 0.15 }); },
 
   // morti
@@ -159,7 +167,7 @@ const RECIPES = {
     tone(d, { type: 'square', f: 220, f2: 880, t: 0.05, dur: 0.6, vol: 0.06, att: 0.05 });
     noise(d, { type: 'bandpass', f: 300, f2: 2000, q: 1, dur: 0.6, vol: 0.2, att: 0.1 });
   },
-  DocLady: (d) => { // cura: arpeggio luminoso
+  CtrlZ: (d) => { // cura: arpeggio luminoso
     [523, 659, 784, 1047].forEach((f, i) => tone(d, { type: 'triangle', f, t: i * 0.07, dur: 0.5, vol: 0.13, att: 0.01 }));
   },
   potion: (d) => { tone(d, { type: 'sine', f: 400, f2: 1200, dur: 0.25, vol: 0.12 }); noise(d, { t: 0.45, type: 'highpass', f: 3500, dur: 0.15, vol: 0.3 }); }, // vetro che si rompe

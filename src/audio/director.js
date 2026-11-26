@@ -3,7 +3,7 @@ import { CARDS } from '../game/cards.js';
 import { REG_TIME, DOUBLE_AT } from '../game/engine.js';
 import { play, startCrowd, crowdLevel } from './sfx.js';
 
-const DELAYED = { Profumo: 0.45, Drop: 0.45, DocLady: 0.45 }; // pozioni: prima il lancio della bottiglia
+const DELAYED = { Profumo: 0.45, Drop: 0.45, CtrlZ: 0.45 }; // pozioni: prima il lancio della bottiglia
 
 export class SoundDirector {
   constructor(myTeam, actors) {
@@ -49,6 +49,7 @@ export class SoundDirector {
         }
         case 'special':
           if (ev.kind === 'headbutt') play('headbutt');
+          if (ev.kind === 'bsod') play('bsod');
           break;
         case 'death': {
           const pan = this.pan(ev.x);

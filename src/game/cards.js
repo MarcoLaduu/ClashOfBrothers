@@ -64,6 +64,12 @@ export const CARDS = {
     color: '#495057', projectile: 'bolt',
     desc: 'Colpisce da lontano, anche le unità in volo.',
   },
+  DocLady: {
+    name: 'Doc Lady', role: 'Informatica', kind: 'troop', cost: 4,
+    hp: 700, dmg: 130, hs: 1.4, spd: 1.0, rng: 5.0, tgt: 'all', count: 1, size: 0.9,
+    color: '#1c4fa0', projectile: 'ball', special: 'bluescreen',
+    desc: 'Calcia palloni rossoblu\' anche contro chi vola. Ogni terzo pallone manda il bersaglio in Schermata Blu: bloccato per 1 secondo.',
+  },
   Argus: {
     name: 'Sergente Argus', role: 'Fanti', kind: 'troop', cost: 3,
     hp: 400, dmg: 110, hs: 1.1, spd: 1.0, rng: 0.8, tgt: 'ground', count: 3, size: 0.8,
@@ -117,8 +123,8 @@ export const CARDS = {
     rage: 0.40, dur: 6, r: 5, dmg: 120, color: '#ff922b',
     desc: '120 danni, poi le tue truppe vanno il 40% più veloci per 6 s.',
   },
-  DocLady: {
-    name: 'Cura di Doc Lady', role: 'Pozione', kind: 'buff', cost: 2,
+  CtrlZ: {
+    name: 'Ctrl+Z di Doc Lady', role: 'Pozione', kind: 'buff', cost: 2, pic: './cards/spell-DocLady.jpg',
     hps: 170, dur: 4, r: 3, haste: 0.15, color: '#51cf66',
     desc: 'Cura le tue truppe di 170 HP al secondo per 4 s.',
   },
@@ -133,7 +139,7 @@ export const TOWER_SPELL_MULT = 0.3;
 
 // Immagine sulla carta (public/cards/): gli amici hanno il loro ritratto,
 // incantesimi, pozioni ed edifici un'illustrazione dedicata (spell-<Carta>.jpg).
-for (const [k, c] of Object.entries(CARDS)) c.pic = c.kind === 'troop' ? `./cards/${k}.jpg` : `./cards/spell-${k}.jpg`;
+for (const [k, c] of Object.entries(CARDS)) c.pic = c.pic || (c.kind === 'troop' ? `./cards/${k}.jpg` : `./cards/spell-${k}.jpg`);
 
 export const CARD_IDS = Object.keys(CARDS);
 
@@ -141,5 +147,5 @@ export const DEFAULT_DECKS = [
   ['Spritzu', 'Mc', 'Broddoris', 'Piripinna', 'Trincea', 'Bilanciere', 'Defib', 'Profumo'],
   ['Pavone', 'Doc', 'Mc', 'Nido', 'Broddoris', 'Bilanciere', 'Profumo', 'Rotolata'],
   ['Ilary', 'BrodiJ', 'Trincea', 'Ste', 'Pavone', 'Bilanciere', 'Defib', 'Rotolata'],
-  ['Spritzu', 'Argus', 'BrodiJ', 'DocLady', 'Piripinna', 'Bilanciere', 'Rotolata', 'Ste'],
+  ['Spritzu', 'Argus', 'BrodiJ', 'CtrlZ', 'Piripinna', 'Bilanciere', 'Rotolata', 'Ste'],
 ];
