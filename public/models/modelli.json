@@ -19,7 +19,12 @@
     "file": "Doc.glb"
   },
   "Drago": {
-    "file": "Drago.glb"
+    "file": "Drago.glb",
+    "cavalcatura": "DragoCavalcatura",
+    "sella": 0.4,
+    "sellaAvanti": 0.3,
+    "altezzaCavalcatura": 0.9,
+    "altezzaCavaliere": 0.72
   },
   "Ilary": {
     "file": "Ilary.glb"
@@ -38,5 +43,8 @@
   },
   "Ste": {
     "file": "Ste.glb"
+  },
+  "DragoCavalcatura": {
+    "file": "DragoCavalcatura.glb"
   }
 }

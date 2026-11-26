@@ -38,9 +38,21 @@ function buildUnitMesh(e, models) {
   let g, anim = null;
   if (models && models.has(key)) {
     // modello vero (TRELLIS + Mixamo)
-    anim = models.instance(key, s * 1.7);
+    const cfg = models.items.get(key).cfg;
+    const mountKey = cfg.cavalcatura;
     g = new THREE.Group();
-    g.add(anim.object);
+    if (mountKey && models.has(mountKey)) {
+      // cavaliere seduto in sella (es. Drrago sul drago): il drago e' un modello fermo, lo fa muovere il codice
+      const mh = s * (cfg.altezzaCavalcatura ?? 2.2);
+      const mount = models.instance(mountKey, mh);
+      anim = models.instance(key, s * (cfg.altezzaCavaliere ?? 1.2));
+      anim.object.position.set(0, mh * (cfg.sella ?? 0.42), cfg.sellaAvanti ?? 0);
+      g.add(mount.object, anim.object);
+      g.userData.mount = mount.object;
+    } else {
+      anim = models.instance(key, s * 1.7);
+      g.add(anim.object);
+    }
   } else switch (key) {
     case 'Spritzu':
     case 'MiniGolem': {
@@ -405,6 +417,14 @@ export class Actors {
       model.scale.setScalar(grow * (e.building ? 1 : VIS));
       // camminata, attacco, stordimento
       const anim = u.root.userData.anim;
+      const mountObj = inner && inner.userData.mount;
+      if (mountObj) {
+        // il drago vola: su e giu', un po' di rollio e beccheggio
+        const tt = this.time + e.id;
+        inner.position.y = Math.sin(tt * 2.2) * 0.18;
+        mountObj.rotation.z = Math.sin(tt * 1.3) * 0.06;
+        mountObj.rotation.x = Math.sin(tt * 2.2 + 1) * 0.05;
+      }
       if (anim) {
         // animazioni vere: attacco quando colpisce, camminata quando si muove, altrimenti fermo
         if (e.attackT !== u.lastAttack) {

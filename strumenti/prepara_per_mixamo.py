@@ -20,6 +20,9 @@ import bpy
 
 TRIANGOLI = 60000  # 30000 rovinava i modelli piu' complicati (triangoli a stella)
 TEXTURE = 1024
+# Modelli che NON vanno su Mixamo (non sono persone): escono gia' pronti per il gioco, in public/models
+STATICI = {'dragocavalcatura': 'DragoCavalcatura'}
+
 ALTEZZA = 1.8  # metri, come una persona: Mixamo lavora meglio cosi'
 
 
@@ -131,11 +134,14 @@ def prepara(percorso, uscita):
             img.pack()
 
     obj.name = os.path.splitext(os.path.basename(uscita))[0]
-    bpy.ops.export_scene.fbx(
-        filepath=uscita, use_selection=False, object_types={'MESH'},
-        path_mode='COPY', embed_textures=True,
-        axis_forward='-Z', axis_up='Y', apply_unit_scale=True, mesh_smooth_type='FACE',
-    )
+    if uscita.lower().endswith('.glb'):
+        bpy.ops.export_scene.gltf(filepath=uscita, export_format='GLB', use_selection=False)
+    else:
+        bpy.ops.export_scene.fbx(
+            filepath=uscita, use_selection=False, object_types={'MESH'},
+            path_mode='COPY', embed_textures=True,
+            axis_forward='-Z', axis_up='Y', apply_unit_scale=True, mesh_smooth_type='FACE',
+        )
     kb = os.path.getsize(uscita) // 1024
     avviso = f'  ATTENZIONE: {lunghi} spigoli strani, controllalo su Mixamo' if lunghi > 20 else ''
     return f'{os.path.basename(percorso)}: {prima} -> {dopo} triangoli, alto {ALTEZZA} m, {kb} KB -> {os.path.basename(uscita)}{avviso}'
@@ -158,11 +164,14 @@ def main():
         nome = os.path.splitext(f)[0]
         nome = nome[:1].upper() + nome[1:]  # bro.glb -> Bro.fbx
         dest = os.path.join(uscita, nome + '.fbx')
+        statico = STATICI.get(nome.lower())
+        if statico:  # es. il drago: dritto nel gioco
+            dest = os.path.join(root, 'public', 'models', statico + '.glb')
         if not solo and os.path.isfile(dest) and os.path.getmtime(dest) > os.path.getmtime(os.path.join(entrata, f)):
-            righe.append(f'{f}: gia\' pronto, salto (cancella {nome}.fbx per rifarlo)')
+            righe.append(f'{f}: gia\' pronto, salto (cancella {os.path.basename(dest)} per rifarlo)')
             continue
         try:
-            righe.append(prepara(os.path.join(entrata, f), os.path.join(uscita, nome + '.fbx')))
+            righe.append(prepara(os.path.join(entrata, f), dest))
         except Exception as e:  # un modello rotto non ferma gli altri
             righe.append(f'{f}: ERRORE {e}')
     print('\n=== Modelli pronti per Mixamo ===')
