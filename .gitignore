@@ -1,0 +1,15 @@
+node_modules
+dist
+.DS_Store
+*.log
+
+# ---- facce degli amici: restano solo sul PC, non vanno su GitHub ----
+# immagini originali dei personaggi (per TRELLIS)
+immagini-personaggi/
+# ritratti delle carte degli amici (le immagini degli incantesimi invece si caricano)
+public/cards/*.jpg
+!public/cards/spell-*.jpg
+# modelli 3D dei personaggi, quando arriveranno
+public/models/*.glb
+public/models/*.gltf
+public/models/*.fbx

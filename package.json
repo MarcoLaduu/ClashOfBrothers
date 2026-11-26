@@ -1,0 +1,22 @@
+{
+  "name": "gioco-3d-amici",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Clash Of Brothers: gioco 3D di carte e torri con gli amici come personaggi",
+  "scripts": {
+    "dev": "vite",
+    "dev:rete": "vite --host",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test:sim": "node test/sim-test.mjs 200",
+    "test:online": "node test/net-test.mjs"
+  },
+  "dependencies": {
+    "peerjs": "^1.5.4",
+    "three": "^0.170.0"
+  },
+  "devDependencies": {
+    "vite": "^5.4.0"
+  }
+}
