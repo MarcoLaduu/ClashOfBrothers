@@ -1,3 +1,42 @@
 {
-  "_istruzioni": "Elenco dei modelli 3D. Chiave = nome della carta (Spritzu, Bro, Mc, Broddoris, Ilary, Piripinna, Pavone, Drago, Doc, BrodiJ, Argus, Ste, MiniGolem, Draghetto). Vedi LEGGIMI.md"
+  "_istruzioni": "Elenco dei modelli 3D. Chiave = nome della carta (Spritzu, Bro, Mc, Broddoris, Ilary, Piripinna, Pavone, Drago, Doc, BrodiJ, Argus, Ste, MiniGolem, Draghetto). Vedi LEGGIMI.md",
+  "Bro": {
+    "file": "Bro.glb"
+  },
+  "Argus": {
+    "file": "Argus.glb"
+  },
+  "BrodiJ": {
+    "file": "BrodiJ.glb"
+  },
+  "DocLady": {
+    "file": "DocLady.glb"
+  },
+  "Broddoris": {
+    "file": "Broddoris.glb"
+  },
+  "Doc": {
+    "file": "Doc.glb"
+  },
+  "Drago": {
+    "file": "Drago.glb"
+  },
+  "Ilary": {
+    "file": "Ilary.glb"
+  },
+  "Mc": {
+    "file": "Mc.glb"
+  },
+  "Pavone": {
+    "file": "Pavone.glb"
+  },
+  "Piripinna": {
+    "file": "Piripinna.glb"
+  },
+  "Spritzu": {
+    "file": "Spritzu.glb"
+  },
+  "Ste": {
+    "file": "Ste.glb"
+  }
 }

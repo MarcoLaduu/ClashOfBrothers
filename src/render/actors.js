@@ -2,8 +2,8 @@
 // I modelli definitivi (TRELLIS + Mixamo) sostituiranno buildUnitMesh.
 import * as THREE from 'three';
 import { CARDS } from '../game/cards.js';
-import { toWorld, buildTower, buildRubble, TEAM_COLORS } from './scene.js';
-import { playAnim } from './models.js';
+import { toWorld, groundHeight, buildTower, buildRubble, TEAM_COLORS } from './scene.js';
+import { playAnim, spreadArms } from './models.js';
 
 const SKIN = 0xf1c7a0;
 const VIS = 1.4; // i personaggi si vedono un po' piu' grandi della loro area di collisione
@@ -222,6 +222,9 @@ export class Actors {
         const u = this.units.get(ev.id);
         const words = { raffica: 'RAFFICA!', headbutt: 'TESTATA!', lancio: 'VOLA!', coda: 'GUARDATEMI!', bsod: 'SCHERMATA BLU!' };
         if (u && words[ev.kind]) this.floatText(u.ent.x, u.ent.y, 2.6, words[ev.kind], 'special');
+        // animazione speciale del modello vero (es. la provocazione del Pavone), se c'e'
+        const anim = u && u.root.userData.anim;
+        if (anim && anim.actions.special && ev.kind !== 'hit') playAnim(anim, 'special', { restart: true });
       }
     }
   }
@@ -382,14 +385,14 @@ export class Actors {
       let u = this.units.get(e.id);
       if (!u) {
         const root = buildUnitMesh(e, this.models);
-        toWorld(e.x, e.y, 0, root.position);
+        toWorld(e.x, e.y, groundHeight(e.x, e.y), root.position);
         scene.add(root);
         u = { root, bar: this.makeBar(e), ent: e };
         this.units.set(e.id, u);
       }
       u.ent = e;
       const { model, inner } = u.root.userData;
-      toWorld(e.x, e.y, 0, pos);
+      toWorld(e.x, e.y, groundHeight(e.x, e.y), pos);
       u.root.position.lerp(pos, k);
       if (e.heading != null && !e.building) {
         const want = Math.atan2(Math.sin(e.heading), -Math.cos(e.heading));
@@ -409,12 +412,13 @@ export class Actors {
           if (g.t - e.attackT < 0.2 && anim.actions.attack) playAnim(anim, 'attack', { restart: true, speed: Math.max(1, 1.2 / e.hs) });
         }
         const cur = anim.current;
-        const attacking = cur && cur === anim.actions.attack && cur.isRunning();
+        const attacking = cur && (cur === anim.actions.attack || cur === anim.actions.special) && cur.isRunning();
         if (!attacking) {
           const walking = e.moving && e.stunT <= g.t;
           playAnim(anim, walking ? 'walk' : 'idle', { speed: walking ? Math.max(0.6, (e.spd || 1) * (1 + e.rage)) : 1 });
         }
         anim.mixer.update(dt);
+        spreadArms(anim);
       } else {
         const bob = e.moving && !e.building ? Math.abs(Math.sin(this.time * 9 + e.id)) * 0.12 : 0;
         inner.position.y = bob;

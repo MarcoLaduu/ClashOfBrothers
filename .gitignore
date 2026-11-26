@@ -9,7 +9,9 @@ immagini-personaggi/
 # ritratti delle carte degli amici (le immagini degli incantesimi invece si caricano)
 public/cards/*.jpg
 !public/cards/spell-*.jpg
-# modelli 3D dei personaggi, quando arriveranno
+# modelli 3D dei personaggi (grezzi da TRELLIS, file per Mixamo, modelli finali del gioco)
+modelli-grezzi/
+modelli-mixamo/
 public/models/*.glb
 public/models/*.gltf
 public/models/*.fbx

@@ -12,6 +12,18 @@ export function toWorld(x, y, h = 0, out = new THREE.Vector3()) {
   return out.set(x - W / 2, h, L / 2 - y);
 }
 
+/** Altezza del terreno: sui ponti le truppe camminano sopra le assi (piano alto 0,21) e non dentro. */
+export function groundHeight(x, y) {
+  const dy = Math.abs(y - (RIVER_LO + RIVER_HI) / 2);
+  let h = 0;
+  for (const bx of BRIDGES) {
+    if (Math.abs(x - bx) > 1.3) continue;
+    // 1,7 = mezza lunghezza delle assi; ultima mezza unita' in rampa
+    h = Math.max(h, 0.23 * Math.min(1, Math.max(0, (1.85 - dy) / 0.5)));
+  }
+  return h;
+}
+
 // ---------------------------------------------------------------- materiali condivisi (creati una volta)
 let MAT = null;
 function materials() {
@@ -113,6 +125,9 @@ export function createScene(canvas, { myTeam = 0 } = {}) {
     p.rotation.z = Math.atan2(b.x - a.x, -(b.z - a.z));
     p.position.copy(a).add(b).multiplyScalar(0.5);
     p.receiveShadow = true;
+    // la strada e' trasparente (bordi sfumati): va disegnata per prima, cosi' cerchi
+    // delle truppe, mirino e incantesimi a terra restano sempre sopra
+    p.renderOrder = -1;
     scene.add(p);
   }
   for (const bx of BRIDGES) {
