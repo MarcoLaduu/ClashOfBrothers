@@ -46,5 +46,23 @@
   },
   "DragoCavalcatura": {
     "file": "DragoCavalcatura.glb"
+  },
+  "Trincea": {
+    "file": "Trincea.glb",
+    "altezza": 1.2
+  },
+  "MiniGolem": {
+    "file": "Spritzu.glb"
+  },
+  "Draghetto": {
+    "file": "DragoCavalcatura.glb"
+  },
+  "Nido": {
+    "file": "Nido.glb",
+    "altezza": 1.0
+  },
+  "Bilanciere": {
+    "file": "Bilanciere.glb",
+    "altezza": 1.5
   }
 }

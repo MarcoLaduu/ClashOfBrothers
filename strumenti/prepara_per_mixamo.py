@@ -21,7 +21,7 @@ import bpy
 TRIANGOLI = 60000  # 30000 rovinava i modelli piu' complicati (triangoli a stella)
 TEXTURE = 1024
 # Modelli che NON vanno su Mixamo (non sono persone): escono gia' pronti per il gioco, in public/models
-STATICI = {'dragocavalcatura': 'DragoCavalcatura'}
+STATICI = {'dragocavalcatura': 'DragoCavalcatura', 'trincea': 'Trincea', 'nido': 'Nido', 'bilanciere': 'Bilanciere'}
 
 ALTEZZA = 1.8  # metri, come una persona: Mixamo lavora meglio cosi'
 

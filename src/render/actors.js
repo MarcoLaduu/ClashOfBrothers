@@ -50,7 +50,8 @@ function buildUnitMesh(e, models) {
       g.add(mount.object, anim.object);
       g.userData.mount = mount.object;
     } else {
-      anim = models.instance(key, s * 1.7);
+      // "altezza" in modelli.json: per edifici bassi come la trincea (predefinito 1,7 = una persona)
+      anim = models.instance(key, s * (cfg.altezza ?? 1.7));
       g.add(anim.object);
     }
   } else switch (key) {
@@ -246,14 +247,21 @@ export class Actors {
     this.floatText(ev.x, ev.y, 2.4, c.name, ev.team === this.myTeam ? 'name mine' : 'name enemy');
     if (ev.key === 'Bilanciere') {
       const bar = new THREE.Group();
-      const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 3.2), lambert(0xadb5bd));
-      rod.rotation.z = Math.PI / 2;
-      bar.add(rod);
-      for (const sx of [-1, 1]) {
-        const plate = new THREE.Mesh(new THREE.CylinderGeometry(0.7, 0.7, 0.25, 20), lambert(0x212529));
-        plate.rotation.z = Math.PI / 2;
-        plate.position.x = sx * 1.3;
-        bar.add(plate);
+      if (this.models && this.models.has('Bilanciere')) {
+        // modello vero (TRELLIS): "altezza" in modelli.json = diametro dei dischi
+        const cfg = this.models.items.get('Bilanciere').cfg;
+        bar.add(this.models.instance('Bilanciere', cfg.altezza ?? 1.5).object);
+        bar.children[0].position.y = -(cfg.altezza ?? 1.5) / 2; // ruota attorno al centro della sbarra
+      } else {
+        const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 3.2), lambert(0xadb5bd));
+        rod.rotation.z = Math.PI / 2;
+        bar.add(rod);
+        for (const sx of [-1, 1]) {
+          const plate = new THREE.Mesh(new THREE.CylinderGeometry(0.7, 0.7, 0.25, 20), lambert(0x212529));
+          plate.rotation.z = Math.PI / 2;
+          plate.position.x = sx * 1.3;
+          bar.add(plate);
+        }
       }
       bar.traverse((o) => { if (o.isMesh) o.castShadow = true; });
       this.view.scene.add(bar);
@@ -417,7 +425,8 @@ export class Actors {
       model.scale.setScalar(grow * (e.building ? 1 : VIS));
       // camminata, attacco, stordimento
       const anim = u.root.userData.anim;
-      const mountObj = inner && inner.userData.mount;
+      // chi vola con un modello vero (drago con Drrago, draghetti del Nido) ondeggia in aria
+      const mountObj = inner && (inner.userData.mount || (e.air && anim ? anim.object : null));
       if (mountObj) {
         // il drago vola: su e giu', un po' di rollio e beccheggio
         const tt = this.time + e.id;
