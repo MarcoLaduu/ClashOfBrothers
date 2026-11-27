@@ -27,7 +27,10 @@
     <section id="menu" class="screen">
       <header class="menu-top">
         <button id="btn-profile" class="avatar-btn" title="Profilo"><img alt="" /><span class="pn"></span><span class="cups hidden">🏆 <b></b></span></button>
-        <button id="btn-audio" class="icon-btn" aria-label="Audio" aria-expanded="false">🔊</button>
+        <div class="top-right">
+          <button id="btn-board" class="icon-btn" aria-label="Classifica">🏆</button>
+          <button id="btn-audio" class="icon-btn" aria-label="Audio" aria-expanded="false">🔊</button>
+        </div>
         <div id="audio-pop" class="hidden">
           <button id="btn-sfx" class="toggle">Effetti</button>
           <button id="btn-music" class="toggle">Musica</button>
@@ -54,14 +57,17 @@
     </section>
 
     <!-- Scelta del mazzo -->
-    <section id="deck" class="screen hidden">
-      <header>
-        <button id="deck-back" class="small">‹ Menu</button>
-        <h2>Il mio mazzo <span id="deck-count">0/8</span></h2>
-        <span id="deck-avg"></span>
+    <section id="deck" class="screen page hidden">
+      <header class="bar">
+        <button id="deck-back" class="back" aria-label="Torna al menu">‹</button>
+        <h2>Il mio mazzo</h2>
+        <span id="deck-count" class="bar-pill">0/8</span>
       </header>
-      <p class="hint">Tocca le carte per metterle o toglierle dal mazzo (8 carte).</p>
-      <div id="deck-grid"></div>
+      <div class="sub-body">
+        <div id="deck-slots"></div>
+        <p class="deck-meta"><span id="deck-avg"></span><span>Tocca una carta per metterla o toglierla</span></p>
+        <div id="deck-grid"></div>
+      </div>
     </section>
 
     <!-- Interfaccia di gioco -->
@@ -86,39 +92,49 @@
     </section>
 
     <!-- Profilo -->
-    <section id="profile" class="screen hidden">
-      <h2>Il mio profilo</h2>
+    <section id="profile" class="screen page hidden">
+      <header class="bar">
+        <button id="profile-back" class="back" aria-label="Torna al menu">‹</button>
+        <h2>Il mio profilo</h2>
+        <span class="bar-pill ghost"></span>
+      </header>
       <img id="profile-pic" class="avatar big" alt="Immagine del profilo" />
       <label class="field">Nome
         <input id="profile-name" maxlength="16" autocomplete="off" placeholder="Il tuo nome" />
       </label>
       <p class="hint">Scegli l'immagine: uno degli amici oppure una tua foto</p>
       <div id="avatar-grid"></div>
-      <label class="upload-btn">Carica una foto<input id="profile-file" type="file" accept="image/*" hidden /></label>
+      <label class="upload-btn">Carica una tua foto<input id="profile-file" type="file" accept="image/*" hidden /></label>
+      <div id="profile-account" class="panel hidden"></div>
       <div class="menu-buttons">
         <button id="profile-save" class="big">Salva</button>
-        <button id="profile-back" class="small">‹ Menu</button>
       </div>
     </section>
 
     <!-- Online: stanza su invito -->
-    <section id="online" class="screen hidden">
-      <h2>Sfida gli amici</h2>
+    <section id="online" class="screen page hidden">
+      <header class="bar">
+        <button id="online-back" class="back" aria-label="Torna al menu">‹</button>
+        <h2>Sfida gli amici</h2>
+        <span class="bar-pill ghost"></span>
+      </header>
       <div id="online-choice" class="menu-buttons">
-        <button id="btn-create" class="big">Crea stanza 1 contro 1</button>
-        <button id="btn-create4" class="big">Crea stanza 2 contro 2</button>
-        <p class="hint">oppure entra con il codice dell'amico</p>
-        <div class="join-row">
-          <input id="join-code" placeholder="ARENA-XXXX" maxlength="12" autocomplete="off" autocapitalize="characters" />
-          <button id="btn-join">Entra</button>
+        <button id="btn-create" class="big mode"><b>1 contro 1</b><small>tu e un amico</small></button>
+        <button id="btn-create4" class="mode wood"><b>2 contro 2</b><small>in quattro, a squadre</small></button>
+        <div class="panel join-panel">
+          <p class="hint">Hai ricevuto un codice?</p>
+          <div class="join-row">
+            <input id="join-code" placeholder="ARENA-XXXX" maxlength="12" autocomplete="off" autocapitalize="characters" />
+            <button id="btn-join">Entra</button>
+          </div>
         </div>
       </div>
-      <div id="room-box" class="hidden">
+      <div id="room-box" class="panel hidden">
         <p class="hint">Codice della stanza</p>
         <div id="room-code">ARENA-····</div>
         <input id="room-link" readonly />
         <div class="join-row">
-          <button id="btn-share">Invia il link</button>
+          <button id="btn-share" class="big">Invia il link</button>
           <button id="btn-copy">Copia</button>
         </div>
         <div id="room-players" class="hidden"></div>
@@ -128,24 +144,39 @@
         </div>
       </div>
       <p id="online-status"></p>
-      <button id="online-back" class="small">‹ Menu</button>
     </section>
 
     <!-- Ranked: account Google, coppe, coda, amici e classifica -->
-    <section id="ranked" class="screen hidden">
-      <h2>Ranked</h2>
+    <section id="ranked" class="screen page hidden">
+      <header class="bar">
+        <button id="rk-back" class="back" aria-label="Torna al menu">‹</button>
+        <h2>Ranked</h2>
+        <span class="bar-pill ghost"></span>
+      </header>
       <div id="rk-body"></div>
       <p id="rk-msg"></p>
-      <button id="rk-back" class="small">‹ Menu</button>
     </section>
 
-    <section id="result" class="screen hidden">
-      <h2 id="result-title"></h2>
-      <p id="result-crowns"></p>
-      <p id="result-trophies" class="hidden"></p>
+    <!-- Classifica: chi ha piu' coppe tra chi ha fatto l'accesso (si vede anche senza accesso) -->
+    <section id="board" class="screen page hidden">
+      <header class="bar">
+        <button id="board-back" class="back" aria-label="Torna al menu">‹</button>
+        <h2>Classifica</h2>
+        <span class="bar-pill ghost"></span>
+      </header>
+      <div id="board-body"></div>
+    </section>
+
+    <section id="result" class="screen page hidden">
+      <div class="res-card">
+        <div id="result-crown-row" aria-hidden="true"></div>
+        <h2 id="result-title"></h2>
+        <p id="result-crowns"></p>
+        <p id="result-trophies" class="hidden"></p>
+      </div>
       <div class="menu-buttons">
         <button id="btn-again" class="big">Rigioca</button>
-        <button id="btn-menu">Menu</button>
+        <button id="btn-menu">Torna al menu</button>
       </div>
     </section>
 

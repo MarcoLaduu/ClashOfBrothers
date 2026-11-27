@@ -19,9 +19,6 @@ button.small { padding: 6px 12px; font-size: 14px; }
 
 /* ---------- mazzo ---------- */
 #deck { justify-content: flex-start; overflow-y: auto; }
-#deck header { display: flex; align-items: center; gap: 12px; width: min(720px, 100%); }
-#deck h2 { margin: 0; flex: 1; font-size: 20px; }
-#deck .hint { margin: 0; opacity: 0.7; font-size: 13px; }
 #deck-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; width: min(720px, 100%); padding-bottom: 24px; }
 #deck-grid .card { width: auto; height: auto; min-height: 120px; padding-top: 128px; cursor: pointer; }
 #deck-grid .card .pic { bottom: auto; height: 120px; }
@@ -76,11 +73,8 @@ button.small { padding: 6px 12px; font-size: 14px; }
 .float.name.mine { color: #a5d8ff; } .float.name.enemy { color: #ffc9c9; }
 .float.special { color: #ffd43b; font-size: 18px; }
 
-#result h2 { font-size: 40px; margin: 0; text-shadow: 0 4px 0 #000; }
-#result p { font-size: 20px; margin: 0 0 10px; }
 
 /* ---------- online ---------- */
-#online h2 { margin: 0 0 6px; font-size: 28px; }
 #online .hint { margin: 4px 0; opacity: 0.75; font-size: 13px; text-align: center; }
 .join-row { display: flex; gap: 8px; }
 .join-row input, #room-link { flex: 1; min-width: 0; font: inherit; font-size: 18px; padding: 10px 12px; border-radius: 10px; border: 2px solid #3b5bdb; background: #0f1a2b; color: #fff; text-transform: uppercase; }
@@ -98,7 +92,6 @@ button.small { padding: 6px 12px; font-size: 14px; }
 .avatar-btn { position: absolute; top: max(12px, env(safe-area-inset-top)); right: 12px; display: flex; align-items: center; gap: 8px; padding: 4px 12px 4px 4px; border-radius: 24px; background: rgba(0,0,0,0.35); box-shadow: none; font-size: 14px; }
 .avatar-btn img { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; border: 2px solid #ffd43b; }
 #profile { justify-content: flex-start; overflow-y: auto; padding-top: 30px; }
-#profile h2 { margin: 0; font-size: 26px; }
 #profile .hint { margin: 4px 0 0; opacity: 0.75; font-size: 13px; text-align: center; }
 .field { display: flex; flex-direction: column; gap: 4px; font-size: 13px; width: min(320px, 90vw); }
 .field input { font: inherit; font-size: 18px; padding: 10px 12px; border-radius: 10px; border: 2px solid #3b5bdb; background: #0f1a2b; color: #fff; }
@@ -129,7 +122,6 @@ button.small { padding: 6px 12px; font-size: 14px; }
 
 /* ---- ranked */
 #ranked { justify-content: flex-start; padding-top: max(24px, env(safe-area-inset-top)); overflow-y: auto; }
-#ranked h2 { margin: 6px 0 10px; font-size: 28px; }
 #rk-body { width: min(420px, 94vw); display: flex; flex-direction: column; gap: 10px; }
 #rk-body p { margin: 4px 0; text-align: center; }
 #rk-msg { min-height: 20px; text-align: center; font-size: 14px; margin: 8px 0; }
@@ -247,3 +239,223 @@ button.small { padding: 6px 12px; font-size: 14px; }
 @keyframes elisir-onda { to { background-position: 40px 0; } }
 @keyframes elisir-trema { 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
 @media (prefers-reduced-motion: reduce) { #elixir-bar { animation: none; } }
+
+/* ================================================================ schermate secondarie
+   Stessi materiali del menu: fondo notte pieno, in alto una trave di legno
+   con il tasto "indietro" di pietra, azione principale in pietra e oro, le altre in legno. */
+.menu-top .top-right { display: flex; gap: 8px; }
+#btn-board { font-size: 19px; }
+
+.screen.page {
+  /* fondo pieno (niente trasparenze): notte con una luce calda dall'alto, come sotto la trave */
+  background:
+    radial-gradient(120% 60% at 50% 0%, rgba(242, 194, 48, 0.12), transparent 60%),
+    linear-gradient(180deg, #1c2d4c, #111b2e 55%, #0c1424);
+  justify-content: flex-start; gap: 12px;
+  padding: 0 14px max(18px, env(safe-area-inset-bottom));
+  font-family: 'Baloo 2', system-ui, sans-serif; overflow-y: auto;
+}
+.screen.page > * { flex: none; }
+.bar {
+  position: sticky; top: 0; z-index: 20; width: calc(100% + 28px); margin: 0 -14px 4px;
+  display: flex; align-items: center; gap: 10px;
+  padding: max(10px, env(safe-area-inset-top)) 14px 10px;
+  background: linear-gradient(180deg, #8f5a2d, var(--legno) 70%, #6a3f1d);
+  border-bottom: 3px solid var(--legno-scuro); box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
+}
+.bar h2 {
+  flex: 1; margin: 0; text-align: center; font-family: 'Lilita One', system-ui, sans-serif; font-weight: 400;
+  font-size: 26px; letter-spacing: 0.5px; color: var(--oro); -webkit-text-stroke: 1.5px #3a2a05; paint-order: stroke fill;
+  text-shadow: 0 3px 0 #3a2a05;
+}
+.bar .back {
+  width: 44px; height: 44px; padding: 0 0 4px; border-radius: 50%; flex: none;
+  font-family: 'Lilita One', system-ui, sans-serif; font-weight: 400; font-size: 32px; line-height: 1; color: #2b2620;
+  background: linear-gradient(180deg, #f3ecdf, var(--pietra) 60%, #cfc5b4); border: 2px solid var(--oro);
+  box-shadow: 0 4px 0 var(--pietra-scura);
+}
+.bar .back:active { box-shadow: 0 2px 0 var(--pietra-scura); }
+.bar-pill {
+  flex: none; min-width: 44px; text-align: center; padding: 3px 10px; border-radius: 20px;
+  font-family: 'Lilita One', system-ui, sans-serif; font-size: 17px; color: #fff4e2; background: rgba(0, 0, 0, 0.3);
+}
+.bar-pill.full { color: #2b2620; background: var(--oro); }
+.bar-pill.ghost { visibility: hidden; }
+.screen.page button:focus-visible, .bar .back:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+
+/* bottoni nelle schermate: legno di base, pietra per l'azione principale */
+.screen.page button {
+  font-family: 'Lilita One', system-ui, sans-serif; font-weight: 400; letter-spacing: 0.3px; font-size: 17px;
+  color: #fff4e2; background: linear-gradient(180deg, #8f5a2d, var(--legno)); border: 2px solid #a8713f;
+  box-shadow: 0 4px 0 var(--legno-scuro); text-shadow: 0 2px 0 var(--legno-scuro); border-radius: 12px;
+}
+.screen.page button:active { box-shadow: 0 2px 0 var(--legno-scuro); }
+.screen.page button.big {
+  font-size: 22px; padding: 14px; color: #2b2620; text-shadow: none;
+  background: linear-gradient(180deg, #f3ecdf, var(--pietra) 55%, #cfc5b4); border: 3px solid var(--oro);
+  box-shadow: 0 5px 0 var(--pietra-scura), 0 8px 18px rgba(0, 0, 0, 0.3);
+}
+.screen.page button.big:active { box-shadow: 0 2px 0 var(--pietra-scura); }
+.screen.page button:disabled { filter: grayscale(0.8); opacity: 0.55; }
+.screen.page input {
+  font-family: 'Baloo 2', system-ui, sans-serif; font-weight: 700; color: #2b2620;
+  background: #f6f0e4; border: 2px solid var(--pietra-scura); border-radius: 12px; box-shadow: inset 0 3px 0 rgba(0, 0, 0, 0.12);
+}
+.screen.page input::placeholder { color: #9a9083; }
+.screen.page input:focus { outline: none; border-color: var(--oro); }
+.panel {
+  width: min(420px, 100%); padding: 12px; border-radius: 16px;
+  background: #0f1829; border: 2px solid rgba(242, 194, 48, 0.35);
+}
+.screen.page .hint, .rk-dim { color: rgba(255, 244, 226, 0.7); }
+
+/* ---- mazzo */
+.sub-body { width: min(560px, 100%); display: flex; flex-direction: column; gap: 10px; }
+#deck-slots {
+  display: grid; grid-template-columns: repeat(8, 1fr); gap: 5px; padding: 10px 8px 8px; border-radius: 14px;
+  background: #0f1829; border: 2px solid rgba(242, 194, 48, 0.35);
+}
+#deck-slots > * { min-width: 0; }
+#deck-slots .card { width: auto; height: auto; aspect-ratio: 44 / 58; cursor: pointer; overflow: hidden; }
+#deck-slots .card .name { font-size: 8px; }
+#deck-slots .slot-empty { aspect-ratio: 44 / 58; border-radius: 9px; border: 2px dashed rgba(255, 244, 226, 0.25); }
+.deck-meta { margin: 0; display: flex; justify-content: space-between; gap: 8px; font-size: 13px; color: rgba(255, 244, 226, 0.7); }
+.deck-meta b { color: #e599f7; font-size: 16px; }
+#deck-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; width: 100%; }
+#deck-grid .card { min-height: 0; padding: 0 6px 8px; padding-top: calc(100% + 10px); border-radius: 12px; border-width: 3px; }
+#deck-grid .card .pic { height: auto; aspect-ratio: 1; bottom: auto; }
+#deck-grid .card .name { font-family: 'Lilita One', system-ui, sans-serif; font-weight: 400; font-size: 14px; }
+#deck-grid .card .desc { display: none; }
+#deck-grid .card.in { outline: none; border-color: var(--oro); box-shadow: 0 0 0 2px var(--oro), 0 4px 0 #0c1420; }
+#deck-grid .card.in::after {
+  content: '✓'; position: absolute; top: 6px; right: 6px; width: 22px; height: 22px; border-radius: 50%;
+  display: grid; place-items: center; font-size: 14px; color: #2b2620; background: var(--oro); border: 2px solid #fff1b8;
+}
+#deck-grid .card:not(.in) { opacity: 1; filter: saturate(0.55) brightness(0.8); }
+
+/* ---- carte (mano e mazzo): cornice piu' leggibile */
+.card { background: linear-gradient(180deg, #2f3a50, #1d2536); }
+.card .name { font-family: 'Lilita One', system-ui, sans-serif; font-weight: 400; letter-spacing: 0.2px; }
+.card .cost { background: radial-gradient(circle at 35% 30%, #f783ac, #c2255c 70%); font-family: 'Lilita One', system-ui, sans-serif; font-weight: 400; }
+
+/* ---- profilo */
+#profile { padding-top: 0; }
+#profile .avatar.big { border-color: var(--oro); box-shadow: 0 0 0 4px rgba(10, 18, 32, 0.7), 0 6px 0 var(--legno-scuro); margin-top: 6px; }
+#profile .field { color: rgba(255, 244, 226, 0.8); font-weight: 700; }
+#avatar-grid { padding: 10px; border-radius: 16px; background: rgba(10, 18, 32, 0.7); border: 2px solid rgba(242, 194, 48, 0.35); }
+#avatar-grid img.on { border-color: var(--oro); box-shadow: 0 0 0 3px rgba(242, 194, 48, 0.35); }
+.upload-btn { font-family: 'Lilita One', system-ui, sans-serif; font-weight: 400; background: linear-gradient(180deg, #8f5a2d, var(--legno)); border: 2px solid #a8713f; box-shadow: 0 4px 0 var(--legno-scuro); color: #fff4e2; }
+#profile .menu-buttons { margin-top: 4px; }
+
+/* ---- sfida gli amici */
+#online-choice { width: min(420px, 100%); margin-top: 8px; gap: 12px; }
+#online button.mode { display: flex; flex-direction: column; align-items: center; gap: 0; padding: 14px; }
+#online button.mode b { font-weight: 400; font-size: 28px; line-height: 1.1; }
+#online button.mode small { font-family: 'Baloo 2', system-ui, sans-serif; font-weight: 700; font-size: 14px; opacity: 0.75; }
+#online button.mode.wood b { font-size: 24px; }
+.join-panel .hint { margin: 0 0 8px !important; }
+#online .join-row input, #room-link { border: 2px solid var(--pietra-scura); background: #f6f0e4; color: #2b2620; }
+#room-box { margin-top: 8px; gap: 4px; }
+#room-code { font-family: 'Luckiest Guy', 'Lilita One', system-ui, sans-serif; font-weight: 400; font-size: 44px; letter-spacing: 2px; color: var(--pietra); -webkit-text-stroke: 2px #1c1a17; paint-order: stroke fill; text-shadow: 0 4px 0 #1c1a17; }
+#room-link { width: 100%; }
+#room-box .join-row { width: 100%; }
+#room-box .join-row button { flex: 1; }
+#room-players { width: 100%; }
+#room-players .team h4 { font-family: 'Lilita One', system-ui, sans-serif; font-weight: 400; text-transform: none; font-size: 15px; opacity: 1; }
+#online-status { color: rgba(255, 244, 226, 0.85); }
+
+/* ---- ranked */
+#ranked { padding-top: 0; }
+#rk-body { width: min(420px, 100%); margin-top: 6px; }
+.rk-card { background: rgba(10, 18, 32, 0.75); border: 2px solid rgba(242, 194, 48, 0.45); border-radius: 16px; }
+.rk-card .who b { font-family: 'Lilita One', system-ui, sans-serif; font-weight: 400; font-size: 22px; }
+.rk-cup { font-family: 'Lilita One', system-ui, sans-serif; font-weight: 400; color: var(--oro); white-space: nowrap; }
+.rk-tabs { gap: 0; border-radius: 12px; overflow: hidden; border: 2px solid var(--legno-scuro); }
+.screen.page .rk-tabs button { border-radius: 0; border: 0; box-shadow: none; opacity: 1; background: rgba(10, 18, 32, 0.75); color: rgba(255, 244, 226, 0.6); text-shadow: none; }
+.screen.page .rk-tabs button.on { background: linear-gradient(180deg, #8f5a2d, var(--legno)); color: #fff4e2; }
+.rk-item { background: rgba(10, 18, 32, 0.65); border: 1px solid rgba(255, 244, 226, 0.08); border-radius: 12px; padding: 8px 10px; }
+.rk-item.me { background: rgba(242, 194, 48, 0.16); outline: 2px solid var(--oro); }
+.screen.page .rk-item button { font-size: 14px; padding: 5px 10px; }
+.rk-pos { font-family: 'Lilita One', system-ui, sans-serif; color: rgba(255, 244, 226, 0.6); }
+#rk-body .rk-google { font-family: 'Baloo 2', system-ui, sans-serif; font-weight: 800; color: #222; background: #fff; border: 2px solid #dadce0; box-shadow: 0 4px 0 #9aa0a6; text-shadow: none; }
+.screen.page .rk-links button { background: none; border: 0; box-shadow: none; text-shadow: none; font-family: 'Baloo 2', system-ui, sans-serif; font-weight: 700; font-size: 13px; color: rgba(255, 244, 226, 0.7); }
+
+/* ---- classifica: podio di legno con le tre medaglie, poi l'elenco */
+#board-body { width: min(420px, 100%); display: flex; flex-direction: column; gap: 10px; margin-top: 6px; }
+.podium { display: grid; grid-template-columns: 1fr 1.15fr 1fr; align-items: end; gap: 6px; margin-top: 10px; }
+.pod { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 0; text-align: center; }
+.pod .medal { font-size: 30px; line-height: 1; }
+.pod.p1 .medal { font-size: 40px; }
+.pod .pn { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: 'Lilita One', system-ui, sans-serif; font-weight: 400; font-size: 17px; }
+.pod .step {
+  width: 100%; margin-top: 4px; display: grid; place-items: center; border-radius: 10px 10px 4px 4px;
+  font-family: 'Luckiest Guy', 'Lilita One', system-ui, sans-serif; font-size: 34px; color: var(--pietra);
+  -webkit-text-stroke: 1.5px #1c1a17; paint-order: stroke fill; text-shadow: 0 3px 0 #1c1a17;
+  background: linear-gradient(180deg, #8f5a2d, var(--legno)); border: 2px solid #a8713f; box-shadow: 0 4px 0 var(--legno-scuro);
+}
+.pod.p1 .step { height: 92px; background: linear-gradient(180deg, #f6d56a, var(--oro) 60%, #c99a14); border-color: #fff1b8; box-shadow: 0 4px 0 var(--oro-scuro); }
+.pod.p2 .step { height: 70px; }
+.pod.p3 .step { height: 54px; }
+.pod.me .pn { color: var(--oro); }
+.pod.empty { visibility: hidden; }
+#board .rk-list { max-height: none; }
+.board-note { text-align: center; margin: 6px 0 0; }
+
+/* ---- fine partita: corone e titolo grandi, il colore dice com'e' andata */
+#result { justify-content: center; gap: 18px; }
+.res-card { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+#result-crown-row { display: flex; gap: 6px; }
+#result-crown-row .crown { font-size: 40px; filter: grayscale(1) brightness(0.45); }
+#result-crown-row .crown.on { filter: drop-shadow(0 3px 0 #3a2a05); animation: corona 0.45s both; }
+#result-crown-row .crown.on:nth-child(2) { animation-delay: 0.15s; }
+#result-crown-row .crown.on:nth-child(3) { animation-delay: 0.3s; }
+@keyframes corona { from { transform: scale(0.2) rotate(-20deg); opacity: 0; } 70% { transform: scale(1.25); } to { transform: none; opacity: 1; } }
+#result h2 {
+  font-family: 'Luckiest Guy', 'Lilita One', system-ui, sans-serif; font-weight: 400; font-size: clamp(56px, 17vw, 84px); line-height: 1;
+  letter-spacing: 1px; transform: rotate(-3deg); color: var(--oro); -webkit-text-stroke: 3px #3a2a05; paint-order: stroke fill;
+  text-shadow: 0 6px 0 #3a2a05, 0 10px 18px rgba(0, 0, 0, 0.45); margin: 4px 0 6px;
+}
+#result[data-esito="lose"] h2 { color: #ffb3b3; -webkit-text-stroke-color: #4a1010; text-shadow: 0 6px 0 #4a1010, 0 10px 18px rgba(0, 0, 0, 0.45); }
+#result[data-esito="draw"] h2 { color: var(--pietra); -webkit-text-stroke-color: #1c1a17; text-shadow: 0 6px 0 #1c1a17, 0 10px 18px rgba(0, 0, 0, 0.45); }
+#result p { font-size: 17px; margin: 0; color: rgba(255, 244, 226, 0.85); text-align: center; }
+#result-trophies { font-family: 'Lilita One', system-ui, sans-serif; font-weight: 400; font-size: 22px; margin-top: 6px !important; padding: 4px 16px; border-radius: 20px; background: rgba(10, 18, 32, 0.7); border: 2px solid rgba(242, 194, 48, 0.45); }
+#result .menu-buttons { width: min(360px, 100%); }
+@media (prefers-reduced-motion: reduce) { #result-crown-row .crown.on { animation: none; } }
+
+/* ---- in partita: barra in alto, avvisi, nomi dei giocatori */
+#topbar { gap: 8px; }
+#btn-quit { font-family: 'Lilita One', system-ui, sans-serif; font-weight: 400; font-size: 15px; color: #fff4e2; background: linear-gradient(180deg, #8f5a2d, var(--legno)); border: 2px solid #a8713f; box-shadow: 0 3px 0 var(--legno-scuro); }
+#crowns, #timer {
+  font-family: 'Lilita One', system-ui, sans-serif; font-weight: 400; background: rgba(10, 18, 32, 0.72);
+  border: 2px solid rgba(255, 255, 255, 0.18); border-radius: 22px;
+}
+#crowns .enemy, #crowns .mine { font-size: 20px; }
+#crowns .vs { font-family: 'Baloo 2', system-ui, sans-serif; font-weight: 700; }
+#timer { color: var(--pietra); }
+#timer.double { color: #ff922b; border-color: rgba(255, 146, 43, 0.6); }
+#btn-mute { background: rgba(10, 18, 32, 0.72); border: 2px solid rgba(255, 255, 255, 0.18); box-shadow: none; border-radius: 50%; width: 40px; height: 40px; padding: 0; }
+#banner {
+  font-family: 'Luckiest Guy', 'Lilita One', system-ui, sans-serif; font-weight: 400; font-size: clamp(34px, 10vw, 52px);
+  color: var(--oro); -webkit-text-stroke: 2px #3a2a05; paint-order: stroke fill; text-shadow: 0 5px 0 #3a2a05, 0 8px 16px rgba(0, 0, 0, 0.5);
+  transform: rotate(-2deg);
+}
+.player-chip { font-family: 'Lilita One', system-ui, sans-serif; font-weight: 400; font-size: 14px; }
+#enemy-chip { background: rgba(120, 20, 20, 0.7); border: 2px solid rgba(250, 82, 82, 0.6); }
+#me-chip { background: rgba(20, 60, 130, 0.7); border: 2px solid rgba(51, 154, 240, 0.6); }
+#next small { font-family: 'Lilita One', system-ui, sans-serif; font-size: 11px; color: rgba(255, 244, 226, 0.75); }
+.float.name { font-family: 'Lilita One', system-ui, sans-serif; font-weight: 400; }
+.float.special { font-family: 'Luckiest Guy', 'Lilita One', system-ui, sans-serif; font-weight: 400; font-size: 20px; -webkit-text-stroke: 1px #3a2a05; paint-order: stroke fill; }
+#lag { font-family: 'Baloo 2', system-ui, sans-serif; font-weight: 700; border: 2px solid rgba(255, 146, 43, 0.6); }
+
+/* ---- avvisi sopra a tutto (sfida ricevuta, installazione) */
+#rk-toast, #install-help .box { background: rgba(14, 22, 40, 0.96); border-color: var(--oro); font-family: 'Baloo 2', system-ui, sans-serif; }
+#rk-toast button, #install-help button { font-family: 'Lilita One', system-ui, sans-serif; font-weight: 400; color: #fff4e2; background: linear-gradient(180deg, #8f5a2d, var(--legno)); border: 2px solid #a8713f; box-shadow: 0 3px 0 var(--legno-scuro); }
+
+/* ---- account Google nel profilo */
+#profile-account { display: flex; flex-direction: column; gap: 10px; width: min(420px, 100%); }
+#profile-account .pa-text { margin: 0; text-align: center; font-size: 14px; color: rgba(255, 244, 226, 0.8); }
+#profile-account .rk-google { display: flex; align-items: center; justify-content: center; gap: 10px; font-family: 'Baloo 2', system-ui, sans-serif; font-weight: 800; color: #222; background: #fff; border: 2px solid #dadce0; box-shadow: 0 4px 0 #9aa0a6; text-shadow: none; }
+#profile-account .rk-google b { color: #4285f4; font-size: 20px; }
+#profile-account .pa-who { display: flex; align-items: center; gap: 8px; font-size: 15px; }
+#profile-account .pa-who span:nth-child(2) { flex: 1; }
+.screen.page #profile-account .pa-out { background: none; border: 0; box-shadow: none; text-shadow: none; font-family: 'Baloo 2', system-ui, sans-serif; font-weight: 700; font-size: 13px; color: rgba(255, 244, 226, 0.7); text-decoration: underline; padding: 2px; }

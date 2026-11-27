@@ -55,7 +55,7 @@ function cardEl(key, { mini = false, desc = false } = {}) {
 
 // ---------------------------------------------------------------- schermate
 function show(id) {
-  for (const s of ['#menu', '#deck', '#profile', '#online', '#ranked', '#result']) $(s).classList.toggle('hidden', s !== id);
+  for (const s of ['#menu', '#deck', '#profile', '#online', '#ranked', '#board', '#result']) $(s).classList.toggle('hidden', s !== id);
   if (id === '#menu') { renderDeckStrip(); buildMenuCastles(); }
   syncToast();
   $('#game-ui').classList.toggle('hidden', id !== '#game');
@@ -77,8 +77,19 @@ function renderDeckScreen() {
     grid.appendChild(el);
   }
   $('#deck-count').textContent = `${myDeck.length}/8`;
+  $('#deck-count').classList.toggle('full', myDeck.length === 8);
   const avg = myDeck.reduce((s, k) => s + CARDS[k].cost, 0) / Math.max(1, myDeck.length);
-  $('#deck-avg').textContent = `Elisir medio ${avg.toFixed(1).replace('.', ',')}`;
+  $('#deck-avg').innerHTML = `<b>${avg.toFixed(1).replace('.', ',')}</b> elisir medio`;
+  // le 8 caselle del mazzo: le carte scelte, poi i posti vuoti (si tocca per togliere)
+  const slots = $('#deck-slots');
+  slots.innerHTML = '';
+  for (let i = 0; i < 8; i++) {
+    const key = myDeck[i];
+    if (!key) { const e = document.createElement('div'); e.className = 'slot-empty'; slots.appendChild(e); continue; }
+    const el = cardEl(key, { mini: true });
+    el.addEventListener('click', () => { myDeck = myDeck.filter((k) => k !== key); renderDeckScreen(); });
+    slots.appendChild(el);
+  }
 }
 
 $('#btn-deck').onclick = () => { renderDeckScreen(); show('#deck'); };
@@ -140,12 +151,43 @@ function renderProfileScreen() {
   }
 }
 
-$('#btn-profile').onclick = () => {
+function openProfile() {
   draft = { ...profile };
   $('#profile-name').value = profile.name;
   renderProfileScreen();
+  renderProfileAccount();
   show('#profile');
-};
+}
+$('#btn-profile').onclick = () => openProfile();
+
+/** Riquadro dell'account Google nel profilo: accesso, chi sei, coppe, uscita. */
+function renderProfileAccount() {
+  const box = $('#profile-account');
+  box.classList.toggle('hidden', !configured());
+  if (!configured()) return;
+  const p = acct.profile;
+  if (!loggedIn()) {
+    box.innerHTML = `<p class="pa-text">Accedi per avere le coppe, gli amici e un posto in classifica.</p>
+      <button class="rk-google" data-pa="google"><b>G</b> Accedi con Google</button>`;
+  } else if (!p) {
+    box.innerHTML = '<p class="pa-text">Carico l\'account…</p>';
+  } else if (!p.username) {
+    box.innerHTML = `<p class="pa-text">Accesso fatto! Manca solo il nome con cui comparirai in classifica.</p>
+      <button data-pa="name">Scegli il nome</button>`;
+  } else {
+    box.innerHTML = `<div class="pa-who"><span class="rk-dot on"></span><span>Collegato come <b>${rkEsc(p.username)}</b></span><span class="rk-cup">🏆 ${p.trophies}</span></div>
+      <button class="pa-out" data-pa="logout">Esci dall'account</button>`;
+  }
+}
+$('#profile-account').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-pa]');
+  if (!b) return;
+  const a = b.dataset.pa;
+  if (a === 'google') { try { sessionStorage.setItem('cob-dopo-accesso', 'profilo'); } catch { /* niente */ } loginGoogle(); }
+  if (a === 'name') openRanked();
+  if (a === 'logout') { logout(); renderProfileAccount(); }
+});
+onAccount(() => { if (!$('#profile').classList.contains('hidden')) renderProfileAccount(); });
 $('#profile-file').onchange = async (e) => {
   const f = e.target.files && e.target.files[0];
   e.target.value = '';
@@ -523,13 +565,45 @@ function friendsHtml() {
   return h + '</div>';
 }
 
-function boardHtml(p) {
-  if (!rkBoard) return '<p>Carico la classifica…</p>';
-  if (!rkBoard.length) return '<p class="rk-dim">Ancora nessuno in classifica.</p>';
-  return '<div class="rk-list">' + rkBoard.map((r, i) => `<div class="rk-item ${r.username === p.username ? 'me' : ''}">
-    <span class="rk-pos">${i + 1}</span><span class="rk-dot ${r.online ? 'on' : ''}"></span><span class="n">${rkEsc(r.username)}</span>
-    <span class="rk-cup">🏆 ${r.trophies}</span><span class="rk-dim">${r.wins}V ${r.losses}S</span></div>`).join('') + '</div>';
+function boardHtml(p) { return leaderboardHtml(rkBoard, p && p.username); }
+
+/** Classifica: i primi tre sul podio, poi l'elenco. "me" = il proprio nome, evidenziato. */
+function leaderboardHtml(rows, me) {
+  if (!rows) return '<p class="rk-dim">Carico la classifica…</p>';
+  if (!rows.length) return '<p class="rk-dim">Ancora nessuno in classifica: gioca una Ranked per entrarci.</p>';
+  const row = (r, i) => `<div class="rk-item ${r.username === me ? 'me' : ''}">
+    <span class="rk-pos">${i + 1}</span><span class="rk-dot ${r.online ? 'on' : ''}" title="${r.online ? 'Nell\'Arena adesso' : ''}"></span><span class="n">${rkEsc(r.username)}</span>
+    <span class="rk-dim">${r.wins}V ${r.losses}S</span><span class="rk-cup">🏆 ${r.trophies}</span></div>`;
+  const top = rows.slice(0, 3);
+  // podio nell'ordine 2 - 1 - 3, come quello vero
+  const podium = [top[1], top[0], top[2]].map((r, k) => {
+    if (!r) return '<div class="pod empty"></div>';
+    const pos = k === 1 ? 1 : k === 0 ? 2 : 3;
+    return `<div class="pod p${pos} ${r.username === me ? 'me' : ''}"><span class="medal">${['🥇', '🥈', '🥉'][pos - 1]}</span>
+      <b class="pn">${rkEsc(r.username)}</b><span class="rk-cup">🏆 ${r.trophies}</span><div class="step">${pos}</div></div>`;
+  }).join('');
+  const rest = rows.slice(3);
+  return `<div class="podium">${podium}</div>` + (rest.length ? `<div class="rk-list">${rest.map((r, i) => row(r, i + 3)).join('')}</div>` : '');
 }
+
+let boardRows = null;
+async function openBoard() {
+  show('#board');
+  boardRows = null;
+  renderBoard();
+  if (!configured()) { $('#board-body').innerHTML = '<p class="rk-dim">La classifica non e\' disponibile: gli account non sono configurati.</p>'; return; }
+  try { boardRows = (await rpc('arena_leaderboard', {}, true)) || []; } catch (e) { $('#board-body').innerHTML = `<p class="rk-dim">${rkEsc(errText(e))}</p>`; return; }
+  renderBoard();
+}
+function renderBoard() {
+  const me = loggedIn() && acct.profile ? acct.profile.username : null;
+  let h = leaderboardHtml(boardRows, me);
+  if (!me) h += '<p class="rk-dim board-note">Per entrare in classifica accedi con Google dalla Ranked.</p>';
+  $('#board-body').innerHTML = h;
+}
+$('#btn-board').onclick = () => openBoard();
+$('#board-back').onclick = () => show('#menu');
+setInterval(() => { if (!$('#board').classList.contains('hidden') && configured()) rpc('arena_leaderboard', {}, true).then((r) => { boardRows = r || []; renderBoard(); }).catch(() => {}); }, 8000);
 
 $('#rk-body').addEventListener('click', async (e) => {
   const b = e.target.closest('[data-a]');
@@ -712,8 +786,12 @@ function showRankedResult() {
 // quando la partita parte la sfida ranked passa in gioco
 onlineStarted = (s) => { if (rk) { rk.phase = 'game'; s.onDesync = () => banner('Attenzione: partita non sincronizzata', 3000); } syncToast(); };
 
-// appena tornati da Google si apre il Ranked
-if (acct.justLogged) setTimeout(() => openRanked(), 0);
+// appena tornati da Google: si torna dove si era (profilo) oppure si apre il Ranked
+if (acct.justLogged) {
+  let dopo = null;
+  try { dopo = sessionStorage.getItem('cob-dopo-accesso'); sessionStorage.removeItem('cob-dopo-accesso'); } catch { /* niente */ }
+  setTimeout(() => (dopo === 'profilo' ? openProfile() : openRanked()), 0);
+}
 
 // ---------------------------------------------------------------- mano di carte
 let handEls = [];
@@ -918,6 +996,10 @@ function onOver() {
 
 function showResult(title, text) {
   $('#result-title').textContent = title;
+  const w = game ? game.winner : null;
+  $('#result').dataset.esito = w === myTeam ? 'win' : w === -1 || w == null ? 'draw' : 'lose';
+  const mine = game ? game.crowns(myTeam) : 0;
+  $('#result-crown-row').innerHTML = [0, 1, 2].map((i) => `<span class="crown ${i < mine ? 'on' : ''}">👑</span>`).join('');
   $('#result-crowns').textContent = text;
   lastRanked = !!rk;
   $('#result-trophies').classList.toggle('hidden', !rk);

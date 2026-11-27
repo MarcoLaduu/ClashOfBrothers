@@ -464,6 +464,29 @@ export class Game {
       }
     }
 
+    // ...e non passano attraverso torri ed edifici: chi ci finisce dentro viene spinto fuori
+    // e scivola di lato verso il suo bersaglio (cosi' aggira la torre invece di restarci incastrato)
+    const blocks = this.ents.filter((e) => e.alive && e.building);
+    for (const e of movers) {
+      if (e.air || !e.alive) continue;
+      for (const o of blocks) {
+        const dx = e.x - o.x, dy = e.y - o.y, d = len(dx, dy) || 0.001, min = o.radius + e.radius;
+        if (d >= min) continue;
+        const ux = dx / d, uy = dy / d;
+        e.x = o.x + ux * min;
+        e.y = o.y + uy * min;
+        const tg = e.target;
+        if (tg && tg !== o && tg.alive) {
+          // lato da cui girare: quello verso il bersaglio
+          const side = ux * (tg.y - e.y) - uy * (tg.x - e.x) >= 0 ? 1 : -1;
+          const slide = Math.min(0.06, e.spd * DT);
+          e.x += -uy * slide * side;
+          e.y += ux * slide * side;
+        }
+        this.keepOnLand(e);
+      }
+    }
+
     this.ents = this.ents.filter((e) => e.alive);
     this.t += DT;
     this.tick++;
