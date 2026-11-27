@@ -1,9 +1,10 @@
-// Personaggi segnaposto, torri, effetti, proiettili e barre della vita.
-// I modelli definitivi (TRELLIS + Mixamo) sostituiranno buildUnitMesh.
+// Personaggi, torri, effetti, proiettili e barre della vita.
+// I personaggi usano i modelli 3D di public/models (TRELLIS + Mixamo); le forme semplici
+// qui sotto restano come riserva se un modello manca (es. progetto appena scaricato da GitHub).
 import * as THREE from 'three';
 import { CARDS } from '../game/cards.js';
 import { toWorld, groundHeight, buildTower, buildRubble, TEAM_COLORS } from './scene.js';
-import { playAnim, spreadArms } from './models.js';
+import { playAnim } from './models.js';
 
 const SKIN = 0xf1c7a0;
 const VIS = 1.4; // i personaggi si vedono un po' piu' grandi della loro area di collisione
@@ -450,7 +451,6 @@ export class Actors {
           playAnim(anim, 'idle');
         }
         anim.mixer.update(dt);
-        spreadArms(anim);
       } else {
         const bob = e.moving && !e.building ? Math.abs(Math.sin(this.time * 9 + e.id)) * 0.12 : 0;
         inner.position.y = bob;

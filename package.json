@@ -10,7 +10,8 @@
     "build": "vite build",
     "preview": "vite preview",
     "test:sim": "node test/sim-test.mjs 200",
-    "test:online": "node test/net-test.mjs"
+    "test:online": "node test/net-test.mjs",
+    "deploy": "vite build && npx --yes wrangler@3 pages deploy dist --project-name clash-of-brothers --branch main --commit-dirty=true"
   },
   "dependencies": {
     "peerjs": "^1.5.4",

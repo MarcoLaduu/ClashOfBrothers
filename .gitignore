@@ -2,6 +2,7 @@ node_modules
 dist
 .DS_Store
 *.log
+strumenti/*.log
 
 # ---- facce degli amici: restano solo sul PC, non vanno su GitHub ----
 # immagini originali dei personaggi (per TRELLIS)

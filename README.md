@@ -1,7 +1,7 @@
 # Clash Of Brothers
 
 Gioco 3D di carte e torri, stile arena, con i nostri amici come personaggi.
-Prototipo: i personaggi sono forme semplici, i modelli 3D arriveranno da TRELLIS + Mixamo.
+Personaggi ed edifici sono modelli 3D animati (TRELLIS + Mixamo); senza i modelli il gioco usa forme semplici.
 
 ## Avvio
 
@@ -49,8 +49,9 @@ delle carte in `public/cards/` (tranne le immagini degli incantesimi, `spell-*.j
 
 ## Modelli 3D
 
-I personaggi veri si aggiungono in `public/models/` (istruzioni in `public/models/LEGGIMI.md`).
-`strumenti/unisci_mixamo.py` unisce personaggio e animazioni di Mixamo in un unico `.glb`.
+I modelli stanno in `public/models/` (non su GitHub) e sono elencati in `modelli.json`.
+Procedimento completo e opzioni in `public/models/LEGGIMI.md`. Script per Blender in `strumenti/`:
+`prepara_per_mixamo.py` (da TRELLIS a Mixamo) e `unisci_mixamo.py` (da Mixamo al gioco).
 
 ## Partite online su invito (1v1 e 2v2)
 
@@ -80,3 +81,14 @@ Configurazione (una volta sola):
 3. Quando il gioco sara' pubblicato, aggiungere il suo indirizzo in Supabase →
    **Authentication → URL Configuration → Redirect URLs** (per le prove in locale c'e' gia'
    `http://localhost:5173/`).
+
+## Pubblicare
+
+I modelli e le foto non sono su GitHub, quindi il sito si pubblica dal PC, su Cloudflare Pages:
+
+```
+npm run deploy
+```
+
+Fa la build e carica `dist` nel progetto Cloudflare `clash-of-brothers`. La prima volta si apre il
+browser per accedere a Cloudflare e chiede di creare il progetto. Dopo ogni modifica si rilancia.

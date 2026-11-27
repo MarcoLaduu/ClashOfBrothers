@@ -21,6 +21,9 @@ import bpy
 TRIANGOLI = 60000  # 30000 rovinava i modelli piu' complicati (triangoli a stella)
 TEXTURE = 1024
 # Modelli che NON vanno su Mixamo (non sono persone): escono gia' pronti per il gioco, in public/models
+# Nome del file grezzo -> nome della carta, quando sono diversi
+CARTE = {'ilaryhead': 'Ilary', 'docpili': 'Doc', 'doclady': 'DocLady', 'drrago': 'Drago', 'brodij': 'BrodiJ'}
+
 STATICI = {'dragocavalcatura': 'DragoCavalcatura', 'trincea': 'Trincea', 'nido': 'Nido', 'bilanciere': 'Bilanciere'}
 
 ALTEZZA = 1.8  # metri, come una persona: Mixamo lavora meglio cosi'
@@ -167,6 +170,10 @@ def main():
         statico = STATICI.get(nome.lower())
         if statico:  # es. il drago: dritto nel gioco
             dest = os.path.join(root, 'public', 'models', statico + '.glb')
+        carta = CARTE.get(nome.lower(), nome)
+        if not solo and not statico and os.path.isdir(os.path.join(uscita, carta)):
+            righe.append(f'{f}: gia\' animato (cartella {carta} in modelli-mixamo), salto')
+            continue
         if not solo and os.path.isfile(dest) and os.path.getmtime(dest) > os.path.getmtime(os.path.join(entrata, f)):
             righe.append(f'{f}: gia\' pronto, salto (cancella {os.path.basename(dest)} per rifarlo)')
             continue

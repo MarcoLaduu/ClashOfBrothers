@@ -103,13 +103,7 @@ export class ModelLibrary {
     for (const s of ['attack', 'death', 'special']) {
       if (actions[s]) { actions[s].setLoop(THREE.LoopOnce, 1); actions[s].clampWhenFinished = true; }
     }
-    // spalle per allargare le braccia (vedi spreadArms)
-    const arms = {
-      L: obj.getObjectByName('mixamorigLeftArm'),
-      R: obj.getObjectByName('mixamorigRightArm'),
-      angle: THREE.MathUtils.degToRad(it.cfg.braccia ?? 0),
-    };
-    return { object: wrap, mixer, actions, current: null, arms: arms.L && arms.R && arms.angle ? arms : null };
+    return { object: wrap, mixer, actions, current: null };
   }
 }
 
@@ -122,31 +116,4 @@ export function playAnim(anim, state, { restart = false, speed = 1 } = {}) {
   next.reset().play();
   if (anim.current && anim.current !== next) anim.current.crossFadeTo(next, 0.15, false);
   anim.current = next;
-}
-
-// I personaggi di TRELLIS sono "tozzi" (busto largo, braccia corte) mentre le animazioni di Mixamo
-// sono fatte per corpi magri: le braccia entrano nel busto. Come lo slider "Character Arm-Space"
-// di Mixamo, dopo ogni aggiornamento dell'animazione allargo un po' le braccia verso l'esterno.
-// Gradi per personaggio: "braccia" in modelli.json (0 = spento, predefinito 0: serve solo se un personaggio molto largo tocca ancora il busto).
-const _q = new THREE.Quaternion(), _pq = new THREE.Quaternion(), _l = new THREE.Vector3(), _r = new THREE.Vector3();
-const _right = new THREE.Vector3(), _fwd = new THREE.Vector3(), _UP = new THREE.Vector3(0, 1, 0);
-export function spreadArms(anim) {
-  const a = anim.arms;
-  if (!a) return;
-  a.L.parent.updateWorldMatrix(true, false);
-  a.L.updateWorldMatrix(false, false);
-  a.R.updateWorldMatrix(false, false);
-  _l.setFromMatrixPosition(a.L.matrixWorld);
-  _r.setFromMatrixPosition(a.R.matrixWorld);
-  _right.subVectors(_r, _l).setY(0);
-  if (_right.lengthSq() < 1e-8) return;
-  _right.normalize();
-  _fwd.crossVectors(_UP, _right);                 // dove guarda il personaggio
-  for (const [bone, sign] of [[a.L, 1], [a.R, -1]]) {
-    // rotazione attorno all'asse "avanti" (nel mondo) portata nello spazio del genitore dell'osso
-    bone.parent.getWorldQuaternion(_pq);
-    _q.setFromAxisAngle(_fwd, sign * a.angle);
-    _q.premultiply(_pq.clone().invert()).multiply(_pq);
-    bone.quaternion.premultiply(_q);
-  }
 }
