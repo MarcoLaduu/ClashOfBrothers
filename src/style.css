@@ -312,12 +312,15 @@ button.small { padding: 6px 12px; font-size: 14px; }
 /* ---- mazzo */
 .sub-body { width: min(560px, 100%); display: flex; flex-direction: column; gap: 10px; }
 #deck-slots {
-  display: grid; grid-template-columns: repeat(8, 1fr); gap: 5px; padding: 10px 8px 8px; border-radius: 14px;
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px 10px; padding: 14px 12px 12px; border-radius: 14px;
   background: #0f1829; border: 2px solid rgba(242, 194, 48, 0.35);
 }
 #deck-slots > * { min-width: 0; }
-#deck-slots .card { width: auto; height: auto; aspect-ratio: 44 / 58; cursor: pointer; overflow: hidden; }
-#deck-slots .card .name { font-size: 8px; }
+/* le carte del mazzo grandi, 4 per riga: il bollino dell'elisir sporge come nella mano */
+#deck-slots .card { width: auto; height: auto; aspect-ratio: 44 / 58; cursor: pointer; overflow: visible; padding: 0 3px 5px; }
+#deck-slots .card .pic { border-radius: 7px; }
+#deck-slots .card .name { font-size: 11px; position: relative; text-shadow: 0 1px 2px #000; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#deck-slots .card .cost { width: 24px; height: 24px; font-size: 14px; top: -8px; left: -8px; }
 #deck-slots .slot-empty { aspect-ratio: 44 / 58; border-radius: 9px; border: 2px dashed rgba(255, 244, 226, 0.25); }
 .deck-meta { margin: 0; display: flex; justify-content: space-between; gap: 8px; font-size: 13px; color: rgba(255, 244, 226, 0.7); }
 .deck-meta b { color: #e599f7; font-size: 16px; }
@@ -459,3 +462,7 @@ button.small { padding: 6px 12px; font-size: 14px; }
 #profile-account .pa-who { display: flex; align-items: center; gap: 8px; font-size: 15px; }
 #profile-account .pa-who span:nth-child(2) { flex: 1; }
 .screen.page #profile-account .pa-out { background: none; border: 0; box-shadow: none; text-shadow: none; font-family: 'Baloo 2', system-ui, sans-serif; font-weight: 700; font-size: 13px; color: rgba(255, 244, 226, 0.7); text-decoration: underline; padding: 2px; }
+
+/* ---- scorrimento col dito: le carte delle schermate non devono bloccarlo */
+.screen.page { touch-action: pan-y; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
+.screen.page .card { touch-action: pan-y; }
