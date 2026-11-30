@@ -219,14 +219,38 @@ export function createScene(canvas, { myTeam = 0 } = {}) {
   const deco = decorate(scene);
 
   // ---------------- zona vietata e anteprima di piazzamento
+  // disegnata su un'immagine grande come l'arena: rossa dove NON si puo' schierare (cambia quando
+  // cade una torre e si apre la meta' di campo di quella corsia)
+  const FRES = 4; // quadretti per metro
+  const fCanvas = document.createElement('canvas');
+  fCanvas.width = W * FRES; fCanvas.height = L * FRES;
+  const fTex = new THREE.CanvasTexture(fCanvas);
+  fTex.magFilter = THREE.LinearFilter;
+  fTex.colorSpace = THREE.SRGBColorSpace;
   const forbidden = new THREE.Mesh(
-    new THREE.PlaneGeometry(W, L / 2 + 1),
-    new THREE.MeshBasicMaterial({ color: 0xff3030, transparent: true, opacity: 0.2, depthWrite: false }),
+    new THREE.PlaneGeometry(W, L),
+    new THREE.MeshBasicMaterial({ map: fTex, transparent: true, depthWrite: false }),
   );
   forbidden.rotation.x = -Math.PI / 2;
-  forbidden.position.set(0, 0.06, -(L / 4) + 0.5);
+  forbidden.position.set(0, 0.06, 0);
+  forbidden.renderOrder = 1;
   forbidden.visible = false;
   scene.add(forbidden);
+  /** allowed(x, y) -> true dove si puo' schierare (coordinate di gioco) */
+  function paintForbidden(allowed) {
+    const ctx = fCanvas.getContext('2d');
+    const img = ctx.createImageData(fCanvas.width, fCanvas.height);
+    for (let j = 0; j < fCanvas.height; j++) {
+      const y = L - (j + 0.5) / FRES;
+      for (let i = 0; i < fCanvas.width; i++) {
+        if (allowed((i + 0.5) / FRES, y)) continue;
+        const k = (j * fCanvas.width + i) * 4;
+        img.data[k] = 255; img.data[k + 1] = 40; img.data[k + 2] = 40; img.data[k + 3] = 150;
+      }
+    }
+    ctx.putImageData(img, 0, 0);
+    fTex.needsUpdate = true;
+  }
 
   const ghost = new THREE.Mesh(
     new THREE.RingGeometry(0.85, 1, 48),
@@ -256,7 +280,6 @@ export function createScene(canvas, { myTeam = 0 } = {}) {
     const s = team === 0 ? 1 : -1;
     dir.z = Math.abs(dir.z) * s;
     target.z = Math.abs(target.z) * s;
-    forbidden.position.z = (-(L / 4) + 0.5) * s;
     resize();
   }
   setTeam(myTeam);
@@ -287,7 +310,7 @@ export function createScene(canvas, { myTeam = 0 } = {}) {
     return { sx: rect.left + ((tv.x + 1) / 2) * rect.width, sy: rect.top + ((1 - tv.y) / 2) * rect.height, visible: tv.z < 1 };
   }
 
-  return { renderer, scene, camera, resize, setTeam, update, cheer: deco.cheer, pickGround, project, forbidden, ghost, water };
+  return { renderer, scene, camera, resize, setTeam, update, cheer: deco.cheer, pickGround, project, forbidden, paintForbidden, ghost, water };
 }
 
 // ---------------------------------------------------------------- decorazioni intorno

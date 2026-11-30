@@ -567,23 +567,36 @@ function friendsHtml() {
 
 function boardHtml(p) { return leaderboardHtml(rkBoard, p && p.username); }
 
-/** Classifica: i primi tre sul podio, poi l'elenco. "me" = il proprio nome, evidenziato. */
+// Leghe della classifica: da quante coppe si entra (dalla piu' alta)
+const LEGHE = [
+  { min: 600, nome: 'Lega leggendaria', cls: 'leggenda' },
+  { min: 300, nome: "Lega d'oro", cls: 'oro' },
+  { min: 100, nome: "Lega d'argento", cls: 'argento' },
+  { min: 0, nome: 'Lega di bronzo', cls: 'bronzo' },
+];
+
+/** Classifica: un elenco dall'alto (piu' coppe) verso il basso, diviso nelle leghe. "me" = il proprio nome. */
 function leaderboardHtml(rows, me) {
   if (!rows) return '<p class="rk-dim">Carico la classifica…</p>';
   if (!rows.length) return '<p class="rk-dim">Ancora nessuno in classifica: gioca una Ranked per entrarci.</p>';
-  const row = (r, i) => `<div class="rk-item ${r.username === me ? 'me' : ''}">
-    <span class="rk-pos">${i + 1}</span><span class="rk-dot ${r.online ? 'on' : ''}" title="${r.online ? 'Nell\'Arena adesso' : ''}"></span><span class="n">${rkEsc(r.username)}</span>
-    <span class="rk-dim">${r.wins}V ${r.losses}S</span><span class="rk-cup">🏆 ${r.trophies}</span></div>`;
-  const top = rows.slice(0, 3);
-  // podio nell'ordine 2 - 1 - 3, come quello vero
-  const podium = [top[1], top[0], top[2]].map((r, k) => {
-    if (!r) return '<div class="pod empty"></div>';
-    const pos = k === 1 ? 1 : k === 0 ? 2 : 3;
-    return `<div class="pod p${pos} ${r.username === me ? 'me' : ''}"><span class="medal">${['🥇', '🥈', '🥉'][pos - 1]}</span>
-      <b class="pn">${rkEsc(r.username)}</b><span class="rk-cup">🏆 ${r.trophies}</span><div class="step">${pos}</div></div>`;
-  }).join('');
-  const rest = rows.slice(3);
-  return `<div class="podium">${podium}</div>` + (rest.length ? `<div class="rk-list">${rest.map((r, i) => row(r, i + 3)).join('')}</div>` : '');
+  const sorted = [...rows].sort((a, b) => b.trophies - a.trophies || b.wins - a.wins);
+  let h = '', lega = null;
+  sorted.forEach((r, i) => {
+    const l = LEGHE.find((x) => r.trophies >= x.min);
+    if (l !== lega) {
+      if (lega) h += '</div>';
+      lega = l;
+      const sopra = LEGHE[LEGHE.indexOf(l) - 1];
+      h += `<div class="lega ${l.cls}"><h3><span>${l.nome}</span><small>${sopra ? `${l.min}–${sopra.min - 1}` : `${l.min}+`} coppe</small></h3>`;
+    }
+    const sigla = rkEsc((r.username || '?').slice(0, 2).toUpperCase());
+    h += `<div class="rk-item ${r.username === me ? 'me' : ''}">
+      <span class="rk-pos">${i + 1}</span>
+      <span class="rk-av">${sigla}${r.online ? '<i class="on" title="Nell\'Arena adesso"></i>' : ''}</span>
+      <span class="n">${rkEsc(r.username)}${r.username === me ? ' <em>tu</em>' : ''}</span>
+      <span class="rk-dim">${r.wins}V ${r.losses}S</span><span class="rk-cup">🏆 ${r.trophies}</span></div>`;
+  });
+  return h + '</div>';
 }
 
 let boardRows = null;
@@ -598,7 +611,7 @@ async function openBoard() {
 function renderBoard() {
   const me = loggedIn() && acct.profile ? acct.profile.username : null;
   let h = leaderboardHtml(boardRows, me);
-  if (!me) h += '<p class="rk-dim board-note">Per entrare in classifica accedi con Google dalla Ranked.</p>';
+  if (!me) h += '<p class="rk-dim board-note">Per entrare in classifica accedi con Google dal tuo profilo.</p>';
   $('#board-body').innerHTML = h;
 }
 $('#btn-board').onclick = () => openBoard();
@@ -821,11 +834,13 @@ function updateHand() {
   });
 }
 
+let forbiddenAt = 0;
 function selectCard(key) {
   if (key && key !== selected) sfx('select');
   selected = key;
   const c = key ? CARDS[key] : null;
   view.forbidden.visible = !!c && (c.kind === 'troop' || c.kind === 'building');
+  if (view.forbidden.visible && game) { view.paintForbidden((x, y) => game.canPlace(myTeam, key, x, y)); forbiddenAt = performance.now(); }
   if (!key) view.ghost.visible = false;
   updateHand();
 }
@@ -911,6 +926,11 @@ function frame(now) {
   last = now;
   if (game) {
     acc += dt;
+    // la zona rossa si ridisegna ogni tanto: se intanto cade una torre si vede subito la nuova area
+    if (view.forbidden.visible && selected && now - forbiddenAt > 700) {
+      view.paintForbidden((x, y) => game.canPlace(myTeam, selected, x, y));
+      forbiddenAt = now;
+    }
     if (mode === 'online' && net) net.keepAlive(now); // puo' chiudere la sessione (net diventa null)
     if (mode === 'online' && !net) {
       acc = 0;

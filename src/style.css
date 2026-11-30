@@ -383,24 +383,25 @@ button.small { padding: 6px 12px; font-size: 14px; }
 #rk-body .rk-google { font-family: 'Baloo 2', system-ui, sans-serif; font-weight: 800; color: #222; background: #fff; border: 2px solid #dadce0; box-shadow: 0 4px 0 #9aa0a6; text-shadow: none; }
 .screen.page .rk-links button { background: none; border: 0; box-shadow: none; text-shadow: none; font-family: 'Baloo 2', system-ui, sans-serif; font-weight: 700; font-size: 13px; color: rgba(255, 244, 226, 0.7); }
 
-/* ---- classifica: podio di legno con le tre medaglie, poi l'elenco */
-#board-body { width: min(420px, 100%); display: flex; flex-direction: column; gap: 10px; margin-top: 6px; }
-.podium { display: grid; grid-template-columns: 1fr 1.15fr 1fr; align-items: end; gap: 6px; margin-top: 10px; }
-.pod { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 0; text-align: center; }
-.pod .medal { font-size: 30px; line-height: 1; }
-.pod.p1 .medal { font-size: 40px; }
-.pod .pn { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: 'Lilita One', system-ui, sans-serif; font-weight: 400; font-size: 17px; }
-.pod .step {
-  width: 100%; margin-top: 4px; display: grid; place-items: center; border-radius: 10px 10px 4px 4px;
-  font-family: 'Luckiest Guy', 'Lilita One', system-ui, sans-serif; font-size: 34px; color: var(--pietra);
-  -webkit-text-stroke: 1.5px #1c1a17; paint-order: stroke fill; text-shadow: 0 3px 0 #1c1a17;
-  background: linear-gradient(180deg, #8f5a2d, var(--legno)); border: 2px solid #a8713f; box-shadow: 0 4px 0 var(--legno-scuro);
+/* ---- classifica: elenco diviso in leghe, ogni lega col suo colore */
+#board-body { width: min(420px, 100%); display: flex; flex-direction: column; gap: 14px; margin-top: 6px; }
+.lega { display: flex; flex-direction: column; gap: 6px; --lc: #c98a4a; }
+.lega.leggenda { --lc: #e599f7; }
+.lega.oro { --lc: var(--oro); }
+.lega.argento { --lc: #c9ced6; }
+.lega h3 {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin: 0; padding: 6px 12px;
+  border-radius: 10px; background: #0f1829; border: 2px solid var(--lc);
+  font-family: 'Lilita One', system-ui, sans-serif; font-weight: 400; font-size: 18px; color: var(--lc);
 }
-.pod.p1 .step { height: 92px; background: linear-gradient(180deg, #f6d56a, var(--oro) 60%, #c99a14); border-color: #fff1b8; box-shadow: 0 4px 0 var(--oro-scuro); }
-.pod.p2 .step { height: 70px; }
-.pod.p3 .step { height: 54px; }
-.pod.me .pn { color: var(--oro); }
-.pod.empty { visibility: hidden; }
+.lega h3 small { font-family: 'Baloo 2', system-ui, sans-serif; font-weight: 700; font-size: 12px; color: rgba(255, 244, 226, 0.65); }
+.lega .rk-item { border-left: 4px solid var(--lc); }
+.rk-av {
+  position: relative; flex: none; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center;
+  font-family: 'Lilita One', system-ui, sans-serif; font-size: 13px; color: #2b2620; background: var(--pietra); border: 2px solid var(--lc);
+}
+.rk-av i.on { position: absolute; right: -2px; bottom: -2px; width: 10px; height: 10px; border-radius: 50%; background: #51cf66; border: 2px solid #0f1829; }
+.rk-item .n em { font-style: normal; font-size: 11px; padding: 1px 6px; border-radius: 8px; background: var(--oro); color: #2b2620; margin-left: 4px; }
 #board .rk-list { max-height: none; }
 .board-note { text-align: center; margin: 6px 0 0; }
 

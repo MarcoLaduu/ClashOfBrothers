@@ -134,11 +134,17 @@ export class Game {
     const c = CARDS[key];
     if (c.kind === 'spell' || c.kind === 'buff') return true;
     const rel = team === 0 ? y : L - y;
-    // dopo aver abbattuto una torre laterale si puo' schierare anche nella "tasca" nemica di quella corsia
     if (rel <= RIVER_LO - 0.5) return true;
+    // come in Clash Royale: abbattuta una torre laterale, le truppe si possono schierare anche nella
+    // meta' di campo nemico di quella corsia (meta' larghezza dell'arena), dal fiume fino alla base della torre
+    if (c.kind !== 'troop') return false;
     const enemy = this.towers[1 - team];
     for (const lane of [0, 1]) {
-      if (!enemy[lane].alive && Math.abs(x - BRIDGES[lane]) < 4.5 && rel >= RIVER_HI + 0.5 && rel <= RIVER_HI + 5) return true;
+      const t = enemy[lane];
+      if (t.alive) continue;
+      const inLane = lane === 0 ? x <= W / 2 : x >= W / 2;
+      const tRel = team === 0 ? t.y : L - t.y;
+      if (inLane && rel >= RIVER_HI + 0.5 && rel <= tRel + t.radius) return true;
     }
     return false;
   }
@@ -263,7 +269,8 @@ export class Game {
       }
     }
     let best = null, bd = Infinity;
-    const sight = e.building ? e.rng : e.tgt === 'build' ? Infinity : e.rng + SIGHT;
+    // anche chi colpisce solo edifici guarda solo vicino: le torri lontane le sceglie la regola della corsia qui sotto
+    const sight = e.building ? e.rng : e.rng + SIGHT;
     for (const o of this.ents) {
       if (!o.alive || o.team === e.team || o.deployT > 0.6 || !this.canHit(e, o)) continue;
       if (e.king && !e.active) continue;
@@ -271,9 +278,14 @@ export class Game {
       if (d <= sight && d < bd) { best = o; bd = d; }
     }
     if (!best && !e.building) {
-      // nessuno in vista: verso la torre nemica piu' vicina
+      // nessuno in vista: la torre della propria corsia; se e' caduta si va dritti al Capo
+      // (non verso la torre dell'altra corsia, anche se fosse piu' vicina)
+      const enemy = this.towers[1 - e.team];
+      const lane = e.x < W / 2 ? 0 : 1;
+      if (enemy[lane].alive && this.canHit(e, enemy[lane])) return enemy[lane];
+      if (enemy.king.alive && this.canHit(e, enemy.king)) return enemy.king;
       for (const o of this.ents) {
-        if (!o.alive || o.team === e.team || !o.tower) continue;
+        if (!o.alive || o.team === e.team || !o.tower || !this.canHit(e, o)) continue;
         const d = dist(o, e);
         if (d < bd) { best = o; bd = d; }
       }
